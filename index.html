@@ -1,0 +1,378 @@
+"""<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>А мы летим орбитами, путями неизбитыми, покрыт метеоритами простор</title>
+  <style>
+    :root{ --bg-1:#03071a; --bg-2:#060c26; --cyan:#22d3ee; --text:#e6faff; --text-dim:rgba(200,245,255,.75); --border:rgba(34,211,238,.28); --card:rgba(10,20,48,.82); }
+    *{ box-sizing:border-box }
+    html,body{ height:100% }
+    body{ margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,"Helvetica Neue",Arial; color:var(--text); background: radial-gradient(1600px 900px at 50% -400px, rgba(34,211,238,.08), transparent 60%), linear-gradient(180deg,var(--bg-2),var(--bg-1)); overflow-x:hidden; }
+    .container{ width:min(1100px,100%); margin:0 auto; padding:24px 16px 48px; position:relative; z-index:1 }
+
+    /* SPACE BACKGROUND */
+    .space{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden }
+    .star{ position:absolute; width:2px; height:2px; background:#fff; border-radius:50%; opacity:0; animation:twinkle linear infinite }
+    @keyframes twinkle{ 0%{opacity:0} 15%{opacity:.9} 60%{opacity:.2; transform:translateY(-6px)} 100%{opacity:0} }
+    .nebula{ position:absolute; width:600px; height:600px; border-radius:50%; filter:blur(60px); opacity:.18 }
+    .nebula.n1{ background:radial-gradient(circle at 40% 40%, #5b9df7, transparent 60%); left:-120px; top:-80px }
+    .nebula.n2{ background:radial-gradient(circle at 60% 60%, #8b5cf6, transparent 60%); right:-160px; bottom:10% }
+    .comet{ position:absolute; width:4px; height:4px; border-radius:50%; background:#fff; box-shadow:-40px 0 10px rgba(255,255,255,.15), -80px 0 20px rgba(255,255,255,.08); animation:fly 12s linear infinite; opacity:.7 }
+    .comet.c1{ top:25%; left:-10% }
+    .comet.c2{ top:70%; left:-15%; animation-duration:16s }
+    @keyframes fly{ from{ transform:translateX(0) } to{ transform:translateX(140vw) translateY(-10vh) } }
+    .asteroid{ position:absolute; width:8px; height:8px; background:#aaa; border-radius:50%; box-shadow:inset -2px -2px 4px rgba(0,0,0,.5); opacity:.6; animation:drift 30s linear infinite }
+    .asteroid.a1{ left:10%; top:60% }
+    .asteroid.a2{ left:85%; top:20%; animation-duration:38s }
+    @keyframes drift{ from{transform:translate(0,0)} to{transform:translate(-20vw,-5vh)} }
+
+    /* UFO */
+    .ufo{ position:fixed; top:40px; right:-200px; width:140px; height:60px; background:radial-gradient(ellipse at center, #ccc, #666); border-radius:50% 50% 40% 40%; box-shadow:0 8px 15px rgba(0,0,0,.6); animation:flyAcross 18s linear infinite; z-index:5 }
+    .ufo::before{ content:""; position:absolute; top:-18px; left:20px; width:100px; height:36px; background:radial-gradient(ellipse at center, #aef, #37a); border-radius:50%; opacity:.85; }
+    .ufo::after{ content:""; position:absolute; bottom:-10px; left:30%; width:40%; height:20px; background:radial-gradient(ellipse at center, rgba(100,255,200,.8), transparent); filter:blur(6px); }
+    @keyframes flyAcross{ from{ transform:translateX(0) } to{ transform:translateX(-140vw) translateY(-20vh) } }
+
+    /* HEADER */
+    header{ margin-top:8px; margin-bottom:4px }
+    header h1{ margin:0; font-weight:900; font-size:clamp(18px, 3.4vw, 28px); letter-spacing:.2px; text-wrap:balance }
+
+    /* HUD */
+    .hud{ position:relative; margin-top:20px; padding:18px; border-radius:18px; background:var(--card); border:1px solid var(--border); box-shadow:0 30px 80px rgba(0,255,255,.08); backdrop-filter:blur(4px) }
+    .row{ display:flex; flex-wrap:wrap; gap:10px 12px; align-items:center; justify-content:space-between }
+    .pill{ border:1px solid rgba(34,211,238,.4); background:rgba(34,211,238,.08); padding:6px 10px; border-radius:999px; font-size:11px; text-transform:uppercase; letter-spacing:.15em; color:rgba(200,245,255,.9) }
+    .btn{ border:1px solid rgba(34,211,238,.5); background:rgba(34,211,238,.15); color:var(--text); padding:10px 14px; border-radius:12px; font-size:14px; cursor:pointer; transition:transform .08s ease, background .15s ease, opacity .15s ease }
+    .btn:hover{ background:rgba(34,211,238,.25) }
+
+    /* Progress */
+    .progress{ margin-top:10px; margin-bottom:28px; }
+    .progress .legend{ display:flex; justify-content:space-between; margin-bottom:6px; font-size:12px; color:var(--text-dim) }
+    .progress .bar{ height:8px; border-radius:999px; background:rgba(34,211,238,.12); overflow:hidden }
+    .progress .fill{ height:8px; border-radius:999px; background:var(--cyan); width:0%; transition:width .5s cubic-bezier(.2,.8,.2,1) }
+
+    /* Grid */
+    .grid{ display:grid; gap:16px; grid-template-columns:repeat(2, minmax(0,1fr)); justify-items:center }
+    @media (min-width:720px){ .grid{ grid-template-columns:repeat(3, minmax(0,1fr)) } }
+
+    /* PLANETS */
+    .planet{ position:relative; width:188px; height:188px; border-radius:50%; cursor:pointer; transition:transform .12s ease, box-shadow .2s ease; display:block; box-shadow: inset -18px -22px 40px rgba(0,0,0,.55), inset 12px 10px 18px rgba(255,255,255,.06), 0 18px 40px rgba(0,0,0,.35) }
+    @media (max-width:420px){ .planet{ width:168px; height:168px } }
+    .planet:hover{ transform:translateY(-3px) scale(1.03) }
+    .planet.pulse{ animation:pulse .45s ease }
+    @keyframes pulse{ 0%{ transform:scale(1) } 50%{ transform:scale(1.03) } 100%{ transform:scale(1) } }
+
+    .planet__surface{ position:absolute; inset:0; border-radius:50%; overflow:hidden }
+    .planet__atmo{ position:absolute; inset:-8px; border-radius:50%; pointer-events:none }
+    .planet__ring{ position:absolute; inset:-18px; border-radius:999px; pointer-events:none; filter:blur(.2px) }
+    .planet__glare{ position:absolute; left:10%; top:10%; width:26%; height:10%; background:rgba(255,255,255,.25); filter:blur(6px); border-radius:999px }
+
+    .planet__content{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:10px; text-align:center }
+    .planet__label{ max-width:90%; font-size:20px; line-height:1.22; text-transform:lowercase; font-weight:800; text-shadow:0 2px 4px rgba(0,0,0,.5); white-space:normal; word-break:keep-all; overflow-wrap:normal; hyphens:manual }
+
+    /* label contrast */
+    .earth .planet__label,
+    .mars .planet__label,
+    .jupiter .planet__label,
+    .neptune .planet__label{ color:#ffffff; text-shadow:0 2px 4px rgba(0,0,0,.85), 0 0 10px rgba(0,0,0,.35) }
+    .mercury .planet__label,
+    .venus .planet__label,
+    .saturn .planet__label,
+    .uranus .planet__label{ color:#0a101a; text-shadow:0 2px 4px rgba(255,255,255,.6), 0 0 10px rgba(255,255,255,.35) }
+
+    /* Planet skins */
+    .mercury .planet__surface{ background: radial-gradient(circle at 20% 30%, #cfcfcf, #8c8c8c 48%, #5a5a5a 70%), radial-gradient(circle at 70% 70%, rgba(0,0,0,.25), rgba(0,0,0,.6)) }
+    .mercury .planet__surface::after{ content:""; position:absolute; inset:0; border-radius:50%; background: radial-gradient(circle at 25% 35%, rgba(0,0,0,.35) 0 6%, transparent 7%), radial-gradient(circle at 30% 60%, rgba(0,0,0,.35) 0 4%, transparent 5%), radial-gradient(circle at 65% 40%, rgba(0,0,0,.35) 0 5%, transparent 6%), radial-gradient(circle at 70% 70%, rgba(0,0,0,.4) 0 7%, transparent 9%); opacity:.6; filter:blur(.4px) }
+    .mercury .planet__atmo{ box-shadow:0 0 16px rgba(180,180,180,.25) }
+
+    .venus .planet__surface{ background: repeating-linear-gradient(24deg, #f4deb2 0 10px, #e4c28e 10px 20px, #d3aa78 20px 30px) }
+    .venus .planet__surface::after{ content:""; position:absolute; inset:0; border-radius:50%; background: radial-gradient(circle at 65% 70%, rgba(0,0,0,.15), rgba(0,0,0,.45)) }
+    .venus .planet__atmo{ box-shadow:0 0 26px rgba(255,220,150,.35) }
+
+    .earth .planet__surface{ background: radial-gradient(circle at 40% 40%, #3fa9f5, #0b2a5a 58%), radial-gradient(circle at 46% 62%, rgba(32,160,90,.95) 0 22%, transparent 22% 40%), radial-gradient(circle at 66% 30%, rgba(255,255,255,.6) 0 15%, transparent 16% 40%) }
+    .earth .planet__clouds{ position:absolute; inset:0; border-radius:50%; background: repeating-linear-gradient(35deg, rgba(255,255,255,.45) 0 4px, rgba(255,255,255,.2) 5px 9px, transparent 10px 18px); mix-blend-mode:screen; opacity:.35; filter:blur(.6px); animation:spin 140s linear infinite }
+    .earth .planet__atmo{ box-shadow:0 0 28px rgba(80,180,255,.38) }
+
+    .mars .planet__surface{ background: radial-gradient(circle at 40% 40%, #e07b52, #7c2d12 62%), radial-gradient(circle at 68% 72%, rgba(0,0,0,.25), rgba(0,0,0,.6)) }
+    .mars .planet__surface::after{ content:""; position:absolute; inset:0; border-radius:50%; background: radial-gradient(circle at 35% 35%, rgba(255,200,160,.25) 0 20%, transparent 21% 60%); mix-blend-mode:screen; opacity:.4 }
+    .mars .planet__atmo{ box-shadow:0 0 18px rgba(255,120,80,.25) }
+
+    .jupiter .planet__surface{ background: repeating-linear-gradient(0deg, #efe1b3 0 12px, #d2b48c 12px 24px, #b9936c 24px 36px, #d2b48c 36px 48px), radial-gradient(circle at 70% 60%, rgba(0,0,0,.25), rgba(0,0,0,.45)) }
+    .jupiter .planet__storm{ position:absolute; width:36%; height:20%; left:56%; top:56%; border-radius:50%; background: radial-gradient(ellipse at center, #d88 0 40%, #a34 60%, transparent 65%); filter:blur(.3px); opacity:.8; animation:wobble 14s ease-in-out infinite }
+    @keyframes wobble{ 0%,100%{ transform:translate(-2px,0) } 50%{ transform:translate(2px,1px) } }
+    .jupiter .planet__atmo{ box-shadow:0 0 22px rgba(240,210,140,.28) }
+
+    .saturn .planet__surface{ background: repeating-linear-gradient(0deg, #ead1a4 0 12px, #caa675 12px 24px, #b58963 24px 36px) }
+    .saturn .planet__ring{ background: radial-gradient(closest-side, transparent 62%, rgba(210,190,150,.45) 64% 66%, transparent 68%), conic-gradient(from -10deg, rgba(210,190,150,.6), rgba(255,255,255,.2), rgba(210,190,150,.6)) }
+    .saturn .planet__atmo{ box-shadow:0 0 22px rgba(230,210,160,.28) }
+
+    .uranus .planet__surface{ background: radial-gradient(circle at 45% 45%, #b6f0f2, #3aa7b8 62%), radial-gradient(circle at 65% 65%, rgba(0,0,0,.18), rgba(0,0,0,.45)) }
+    .uranus .planet__atmo{ box-shadow:0 0 22px rgba(160,240,255,.28) }
+
+    .neptune .planet__surface{ background: radial-gradient(circle at 45% 45%, #5aa0ff, #0f1e5a 62%), radial-gradient(circle at 65% 65%, rgba(0,0,0,.18), rgba(0,0,0,.45)) }
+    .neptune .planet__atmo{ box-shadow:0 0 22px rgba(120,170,255,.28) }
+
+    /* Modal */
+    .modal{ position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; padding:16px; z-index:50 }
+    .modal.active{ display:flex }
+    .modal__card{ width:min(560px,100%); background:#0a1430; border:1px solid rgba(34,211,238,.3); border-radius:16px; padding:18px; box-shadow:0 30px 100px rgba(0,0,0,.6) }
+    .modal__head{ display:flex; gap:8px; align-items:center; margin-bottom:10px }
+    .tag{ border:1px solid rgba(16,185,129,.5); background:rgba(16,185,129,.12); border-radius:999px; padding:6px 10px; font-size:11px; text-transform:uppercase; letter-spacing:.12em; color:#caffea }
+    .modal__answer{ font-size:20px; margin:8px 0 14px; text-transform:lowercase }
+
+    footer{ text-align:center; color:rgba(200,245,255,.6); font-size:12px; padding:24px 8px }
+    footer .accent{ color:#22d3ee; margin-left:6px }
+
+    @keyframes spin{ from{ transform:rotate(0) } to{ transform:rotate(360deg) } }
+  </style>
+</head>
+<body>
+  <div class="space" id="space" aria-hidden="true"></div>
+  <div class="ufo"></div>
+
+  <div class="container">
+    <header>
+      <h1>А мы летим орбитами, путями неизбитыми, покрыт метеоритами простор</h1>
+    </header>
+
+    <section class="hud" role="region" aria-label="панель управления миссии">
+      <div class="row">
+        <span class="pill" id="sector">сектор: 1 / 15</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn" id="btn-reset" title="Начать заново">сбросить</button>
+        </div>
+      </div>
+      <div class="progress">
+        <div class="legend"><span>прогресс</span><span id="counter">1/15</span></div>
+        <div class="bar"><div class="fill" id="fill"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="grid" id="grid" aria-live="polite"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal__card">
+      <div class="modal__head"><span class="tag" id="modalTitle">правильный вариант</span><div style="flex:1;height:1px;background:rgba(34,211,238,.3);"></div></div>
+      <div class="modal__answer" id="modalText"></div>
+      <div style="text-align:right;"><button class="btn" id="btn-close">далее</button></div>
+    </div>
+  </div>
+
+  <footer>© 2025 • Багира. Русский с характером <span class="accent">🚀✨</span></footer>
+
+  <script>
+    // ======= DATA: 15 раундов =======
+    const ROUNDS_DEFAULT = [
+      { items:[
+        { text:"идя по бульвару" },
+        { text:"приведший к успеху" },
+        { text:"несколько джинсов" },
+        { text:"бежит намного быстрее" },
+        { text:"на двухсот третьем километре", wrong:true, fix:"на двести третьем километре" }
+      ]},
+      { items:[
+        { text:"столы для кухонь" },
+        { text:"забрать из ясель", wrong:true, fix:"забрать из яслей" },
+        { text:"лазит по заборам" },
+        { text:"напоив чаем" },
+        { text:"более полутораста подписчиков" }
+      ]},
+      { items:[
+        { text:"четырьмястами рублями" },
+        { text:"ложи аккуратно", wrong:true, fix:"клади аккуратно" },
+        { text:"крепчайшее рукопожатие" },
+        { text:"двое очков" },
+        { text:"несколько кеглей" }
+      ]},
+      { items:[
+        { text:"зажжётся огонь" },
+        { text:"разные возрасты" },
+        { text:"в двух тысячи шестой раз", wrong:true, fix:"в две тысячи шестой раз" },
+        { text:"несколько солдат" },
+        { text:"быть выше всех" }
+      ]},
+      { items:[
+        { text:"обгрызенная корка хлеба" },
+        { text:"находится в аэропорту" },
+        { text:"к восемьсотому году", wrong:true, fix:"к восьмисотому году" },
+        { text:"закутавшись в одеяло" },
+        { text:"окрепший организм" }
+      ]},
+      { items:[
+        { text:"на двести шестой странице" },
+        { text:"это яблоко намного крупнее" },
+        { text:"земные недра" },
+        { text:"натерев солью" },
+        { text:"много время", wrong:true, fix:"много времени" }
+      ]},
+      { items:[
+        { text:"о семиста километрах", wrong:true, fix:"о семистах километрах" },
+        { text:"более нужный элемент" },
+        { text:"несколько абзацев" },
+        { text:"в обеих колоннах" },
+        { text:"лягте на диван" }
+      ]},
+      { items:[
+        { text:"опытные тренеры" },
+        { text:"по обоим сторонам", wrong:true, fix:"по обеим сторонам" },
+        { text:"звучит не менее громко" },
+        { text:"поезжайте вперёд" },
+        { text:"нет туфель" }
+      ]},
+      { items:[
+        { text:"им движет чувство долга" },
+        { text:"бархатных платьев" },
+        { text:"испекёт булочки", wrong:true, fix:"испечёт булочки" },
+        { text:"оказался бойче всех" },
+        { text:"с пятисотым конкурсантом" }
+      ]},
+      { items:[
+        { text:"чудеснейший момент" },
+        { text:"сбережёт здоровье" },
+        { text:"закупили полтораста учебников" },
+        { text:"ответственные сторожи", wrong:true, fix:"ответственные сторожа" },
+        { text:"объяснил более доходчиво" }
+      ]},
+      { items:[
+        { text:"ездит в клуб" },
+        { text:"окно занавешено тюлем" },
+        { text:"обгрызанная зайцами кора дерева", wrong:true, fix:"обгрызенная зайцами кора дерева" },
+        { text:"с четырьмя детьми" },
+        { text:"порванная кеда" }
+      ]},
+      { items:[
+        { text:"шестьюдесятью попытками" },
+        { text:"несколько поместий" },
+        { text:"двое саней" },
+        { text:"он всех быстрее" },
+        { text:"зажгёшь свечу", wrong:true, fix:"зажжёшь свечу" }
+      ]},
+      { items:[
+        { text:"на обеих сторонах" },
+        { text:"с восьмистами блюдами", wrong:true, fix:"с восемьюстами блюдами" },
+        { text:"не лезь наверх" },
+        { text:"в аэропорту" },
+        { text:"новые сорта" }
+      ]},
+      { items:[
+        { text:"смотря вдаль" },
+        { text:"опытные доктора" },
+        { text:"с шестистами рублями", wrong:true, fix:"с шестьюстами рублями" },
+        { text:"в их произведениях" },
+        { text:"в обоих случаях" }
+      ]},
+      { items:[
+        { text:"салат из помидор", wrong:true, fix:"салат из помидоров" },
+        { text:"в трёхстах метрах" },
+        { text:"лопнувший воздушный шарик" },
+        { text:"выступил наиболее удачно" },
+        { text:"лягте на бок" }
+      ]}
+    ];
+
+    // ======= STORAGE / PROGRESS =======
+    const STORE = { order:'aso_order_v12', index:'aso_index_v12', found:'aso_found_v12', roundsHash:'aso_rounds_hash_v12' };
+    const $ = (s,r=document)=>r.querySelector(s);
+    const SKINS = ['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'];
+
+    function hashRounds(rounds){ try{ return btoa(unescape(encodeURIComponent(JSON.stringify(rounds)))).slice(0,32) }catch{ return String(rounds.length)+':'+Date.now() } }
+    function shuffle(a){ const arr=a.slice(); for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]] } return arr }
+    function uniqueItemsByText(items){ const seen=new Set(); const out=[]; for(const it of items){ const key=(it.text||'').trim().toLowerCase(); if(!key||seen.has(key)) continue; seen.add(key); out.push({...it,text:it.text.trim()}) } return out }
+    function sanitizeRounds(src){ const cleaned=src.map(r=>({ items:uniqueItemsByText(r.items||[]) })); cleaned.forEach((r,i)=>{ if(r.items.length!==5) throw new Error(`раунд ${i+1}: нужно ровно 5 фраз`); const wrongs=r.items.filter(x=>x.wrong); if(wrongs.length!==1) throw new Error(`раунд ${i+1}: должна быть ровно 1 ошибочная фраза`); if(!wrongs[0].fix) throw new Error(`раунд ${i+1}: у ошибочной фразы должно быть поле fix`) }); return cleaned }
+
+    let rounds=sanitizeRounds(ROUNDS_DEFAULT);
+    const roundsHash=hashRounds(rounds);
+
+    function loadProgress(){
+      const savedHash=localStorage.getItem(STORE.roundsHash);
+      if(savedHash!==roundsHash){ localStorage.removeItem(STORE.order); localStorage.removeItem(STORE.index); localStorage.removeItem(STORE.found); localStorage.setItem(STORE.roundsHash,roundsHash); }
+      let order=JSON.parse(localStorage.getItem(STORE.order)||'null');
+      if(!order||!Array.isArray(order)||order.length!==rounds.length){ order=shuffle([...Array(rounds.length).keys()]); localStorage.setItem(STORE.order,JSON.stringify(order)); }
+      let index=parseInt(localStorage.getItem(STORE.index)||'0',10); if(isNaN(index)||index<0||index>=rounds.length) index=0;
+      let found=JSON.parse(localStorage.getItem(STORE.found)||'false');
+      return { order, index, found:!!found };
+    }
+    function saveIndex(i){ localStorage.setItem(STORE.index,String(i)) }
+    function saveFound(v){ localStorage.setItem(STORE.found, v?'true':'false') }
+
+    let state=loadProgress();
+    function currentRound(){ return rounds[state.order[state.index]] }
+
+    // Build starry background
+    (function buildSpace(){
+      const root=document.getElementById('space');
+      ['n1','n2'].forEach(cls=>{ const el=document.createElement('div'); el.className='nebula '+cls; root.appendChild(el); });
+      for(let i=0;i<140;i++){ const s=document.createElement('span'); s.className='star'; s.style.left=Math.random()*100+'%'; s.style.top=Math.random()*100+'%'; s.style.animationDuration=(2+Math.random()*4)+'s'; s.style.animationDelay=(Math.random()*2)+'s'; root.appendChild(s) }
+      ['c1','c2'].forEach(c=>{ const el=document.createElement('span'); el.className='comet '+c; root.appendChild(el) });
+      ['a1','a2'].forEach(a=>{ const el=document.createElement('span'); el.className='asteroid '+a; root.appendChild(el) });
+    })();
+
+    // Fit label (no word splitting)
+    function fitLabel(labelEl){
+      const planet = labelEl.closest('.planet');
+      if(!planet) return;
+      const maxH = planet.clientHeight - 24;
+      const maxW = planet.clientWidth * 0.9;
+      let size = 20; labelEl.style.fontSize = size + 'px'; labelEl.style.lineHeight = '1.22';
+      const MIN = 12;
+      for(let i=0;i<24;i++){
+        if(labelEl.scrollHeight <= maxH && labelEl.scrollWidth <= maxW) break;
+        size = Math.max(MIN, size-1);
+        labelEl.style.fontSize = size + 'px';
+        if(size===MIN) break;
+      }
+    }
+    function refitAll(){ document.querySelectorAll('.planet__label').forEach(fitLabel); }
+    window.addEventListener('resize', refitAll);
+
+    // Render grid
+    function render(){
+      const total=rounds.length; const curr=currentRound();
+      document.getElementById('sector').textContent=`сектор: ${state.index+1} / ${total}`;
+      document.getElementById('counter').textContent=`${state.index+1}/${total}`;
+      document.getElementById('fill').style.width=Math.round(((state.index+1)/total)*100)+'%';
+
+      const grid=document.getElementById('grid'); grid.innerHTML='';
+      const items=shuffle(curr.items.slice());
+      items.forEach((item,i)=>{
+        const btn=document.createElement('button'); const skin=SKINS[i%SKINS.length]; btn.className=`planet ${skin}`; btn.setAttribute('aria-label', (item.text||'')+(item.wrong?' (ошибка)':' (верно)'));
+        const surface=document.createElement('div'); surface.className='planet__surface';
+        const glare=document.createElement('div'); glare.className='planet__glare';
+        const atmo=document.createElement('div'); atmo.className='planet__atmo';
+        if(skin==='earth'){ const clouds=document.createElement('div'); clouds.className='planet__clouds'; btn.appendChild(clouds) }
+        if(skin==='jupiter'){ const storm=document.createElement('div'); storm.className='planet__storm'; btn.appendChild(storm) }
+        if(skin==='saturn'){ const ring=document.createElement('div'); ring.className='planet__ring'; btn.appendChild(ring) }
+        const content=document.createElement('div'); content.className='planet__content';
+        const label=document.createElement('div'); label.className='planet__label'; label.textContent=(item.text||'').toLowerCase();
+        content.appendChild(label);
+        btn.appendChild(surface); btn.appendChild(glare); btn.appendChild(atmo); btn.appendChild(content);
+        btn.addEventListener('click',()=>onPlanetClick(item, btn));
+        grid.appendChild(btn);
+        requestAnimationFrame(()=>fitLabel(label));
+      });
+    }
+
+    // Click logic
+    function onPlanetClick(item, el){
+      if(item.wrong){ document.getElementById('modalText').textContent=(item.fix||'').toLowerCase(); document.getElementById('modal').classList.add('active'); document.getElementById('btn-close').focus(); }
+      else { el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
+    }
+    function next(){
+      if(state.index>=rounds.length-1){ document.getElementById('modal').classList.remove('active'); document.getElementById('grid').innerHTML='<div style="padding:36px;text-align:center;color:var(--text-dim);font-size:20px">миссия завершена ✅</div>'; document.getElementById('sector').textContent=`сектор: ${rounds.length} / ${rounds.length}`; document.getElementById('counter').textContent=`${rounds.length}/${rounds.length}`; document.getElementById('fill').style.width='100%'; return }
+      state.index+=1; saveIndex(state.index); document.getElementById('modal').classList.remove('active'); render();
+    }
+    function reset(){ localStorage.removeItem(STORE.order); localStorage.removeItem(STORE.index); localStorage.removeItem(STORE.found); localStorage.setItem(STORE.roundsHash,hashRounds(rounds)); state=loadProgress(); render(); }
+
+    // Init
+    document.getElementById('btn-close').addEventListener('click', next);
+    document.getElementById('btn-reset').addEventListener('click', reset);
+    render();
+  </script>
+</body>
+</html>
+"""
+file_path = "/mnt/data/space-aliens-game.html"
+with open(file_path, "w", encoding="utf-8") as f:
+    f.write(html_code)
